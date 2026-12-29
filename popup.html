@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мемограф</title>
+  <link rel="stylesheet" href="popup.css">
+  <script defer src="planner.js"></script>
+  <script defer src="popup.js"></script>
+</head>
+<body>
+  <header>
+    <img src="mark.svg" width="36" height="36" alt="">
+    <h1>Мемограф</h1>
+    <button id="status" title="Проверить холст ещё раз"><i></i><span>Проверяю…</span></button>
+  </header>
+  <main>
+    <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp" hidden>
+    <div id="drop">
+      <button id="pick" type="button">
+        <svg id="art" viewBox="0 0 190 96" fill="none" aria-hidden="true">
+          <g stroke="#4834c4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6">
+            <path d="M25 59q-8 7-2 10t11-8q3-7-4-4t5 15q8 6 17-2" stroke="#9688f2" stroke-dasharray="4 5"/>
+            <path d="m45 21-7-5m6 14-11 1m21-16L52 7m94 22 11-6m-5 14 10 1"/>
+            <rect x="60" y="23" width="77" height="56" rx="9" transform="rotate(9 98 51)" fill="#b5aaf9" stroke="#30245d"/>
+            <g transform="rotate(-9 92 44)">
+              <rect x="53" y="14" width="79" height="60" rx="10" fill="#fff" stroke="#30245d"/>
+              <clipPath id="clip"><rect x="60" y="21" width="65" height="46" rx="5"/></clipPath>
+              <g clip-path="url(#clip)" stroke="none">
+                <path d="M60 21h65v46H60z" fill="#e1dcff"/>
+                <circle cx="107" cy="34" r="8" fill="#ff8758"/>
+                <path d="m55 67 21-26q4-6 10 0l11 12 7-6q4-4 9 2l16 16v9H55Z" fill="#6249eb"/>
+                <path d="m53 56 21-5q10-2 19 6l12 11H57Z" fill="#8b78ff"/>
+              </g>
+            </g>
+            <path d="m116 53 33 12-14 5-6 14Z" fill="#c0f66d" stroke="#30245d" stroke-width="3.3"/>
+            <path d="M137 8q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10Z" fill="#c0f66d" stroke="#30245d" stroke-width="2"/>
+          </g>
+        </svg>
+        <strong>Перетащи сюда мем</strong>
+        <span><b>Выбери файл</b> или нажми <kbd>Ctrl</kbd> + <kbd>V</kbd></span>
+      </button>
+      <canvas id="preview" width="1516" height="848" hidden aria-label="Предпросмотр. Перетащи картинку для перемещения"></canvas>
+      <div id="actions" hidden>
+        <button id="replace" title="Выбрать другой файл" aria-label="Заменить картинку"><svg viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg></button>
+        <button id="clear" title="Удалить картинку из расширения" aria-label="Удалить картинку"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+      </div>
+    </div>
+    <section id="controls">
+      <div class="row">
+        <span class="title">Детализация</span>
+        <output id="stats"></output>
+      </div>
+      <div id="details" role="group" aria-label="Детализация">
+        <button data-level="0">Быстро</button>
+        <button data-level="1" aria-pressed="true">Баланс</button>
+        <button data-level="2">Детально</button>
+      </div>
+      <div class="row toggles">
+        <label><input id="color" type="checkbox" checked><span class="switch"></span>В цвете</label>
+        <label><input id="skipWhite" type="checkbox" checked><span class="switch"></span>Пропускать белый</label>
+      </div>
+      <div class="row slider" id="thresholdBox" hidden>
+        <label for="threshold">Порог Ч/Б</label>
+        <input type="range" min="10" max="245" value="145" id="threshold">
+        <output id="thresholdValue">145</output>
+      </div>
+      <div class="row slider" id="scaleBox" hidden>
+        <label for="scale">Масштаб</label>
+        <input type="range" min="15" max="240" value="100" step="5" id="scale">
+        <button id="reset" title="Сбросить размер и положение">100 %</button>
+      </div>
+    </section>
+    <button id="start" disabled><svg viewBox="0 0 24 24"><path d="m5 13 10-10a2 2 0 0 1 3 0l3 3a2 2 0 0 1 0 3L11 19 3 21l2-8zm1 0 5 5M14 5l5 5"/></svg><span>Нарисовать</span></button>
+    <p id="hint" role="status">Картинка обрабатывается в браузере</p>
+  </main>
+</body>
+</html>
