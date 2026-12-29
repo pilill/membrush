@@ -161,7 +161,9 @@ const Planner = (() => {
     return graphic;
   }
   function build(image, config, W=1516, H=848) {
-    const {size,step,colors}=presets[config.detail],d=diameter[size];
+    const preset=presets[config.detail],colors=preset.colors;
+    const size=Number.isInteger(config.brush)&&config.brush>=0&&config.brush<=4?config.brush:preset.size;
+    const step=[3,10,16,24,32][size],d=diameter[size];
     const cols=Math.floor((W-d-6)/step)+1,rows=Math.floor((H-d-6)/step)+1;
     const ox=(W-step*(cols-1))/2,oy=(H-step*(rows-1))/2;
     const graphic=isGraphic(image),factor=graphic?3:1;

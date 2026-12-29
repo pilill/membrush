@@ -31,12 +31,12 @@ chrome.debugger.onDetach.addListener(({tabId})=>{
 });
 function valid(plan,view){
   if(!view.ready||plan?.width!==view.width||plan.height!==view.height||
-    ![1,2,3].includes(plan.size)||!Array.isArray(plan.groups)||plan.groups.length>24)return false;
+    ![0,1,2,3,4].includes(plan.size)||!Array.isArray(plan.groups)||plan.groups.length>24)return false;
   let n=0;
   for(const g of plan.groups){
     if(!/^#[a-f0-9]{6}$/.test(g.color)||!Array.isArray(g.points))return false;
     for(const l of g.points){
-      if(++n>15000||!Array.isArray(l)||l.length!==4||
+      if(++n>150000||!Array.isArray(l)||l.length!==4||
         !l.every((v,i)=>Number.isFinite(v)&&v>0&&v<(i%2?plan.height:plan.width)))return false;
     }
   }
@@ -68,17 +68,18 @@ async function draw(j,plan,v) {
     await gameTab(j.id);
     started=true;
     await call(j.id,'begin',{width:plan.width,height:plan.height,round:v.round,url:v.url,size:plan.size,count:plan.count});
-    let lastBadge=-1;
+    let lastBadge=-1, batchStart=performance.now(), elapsed=0, measured=0;
     for(const group of plan.groups){
       for(let i=0;i<group.points.length;i++){
         guard(j);
         const tick=performance.now();
         const line=group.points[i],color=group.color;
-        let coords;
+        let coords,paused=false;
         for(;;){
           guard(j);
           const result=await call(j.id,'next',{line,color,index:j.done});
           if(!result.waiting){coords=result.coords;break;}
+          paused=true;
           await delay(350);
         }
         await stroke(j,coords);
@@ -89,9 +90,25 @@ async function draw(j,plan,v) {
           lastBadge=percent;
           chrome.action.setBadgeText({tabId:j.id,text:percent+'%'}).catch(()=>{});
         }
-        // Keep each stroke distinct even on high-refresh screens.
-        const remaining=27-(performance.now()-tick);
-        if(remaining>0)await delay(remaining);
+        // Keep input sequential. Amortize timer overhead across small groups.
+        if(j.turbo){
+          if(j.done%8===0){
+            const remaining=80-(performance.now()-batchStart);
+            if(remaining>0)await delay(remaining);
+            batchStart=performance.now();
+          }
+        }else{
+          const remaining=27-(performance.now()-tick);
+          if(remaining>0)await delay(remaining);
+        }
+        if(!paused&&i>0){
+          elapsed+=performance.now()-tick;
+          measured++;
+          if(measured%100===0||measured>=40&&j.done===plan.count){
+            const ms=Math.min(120,Math.max(9,elapsed/measured));
+            chrome.storage.session.set({[j.turbo?'fastMs':'normalMs']:ms}).catch(()=>{});
+          }
+        }
       }
     }
     guard(j);
@@ -122,7 +139,7 @@ async function handle(m,sender){
     const v=await call(m.id,'view');
     if(current)throw Error('Уже рисую. Остановить можно клавишей Esc.');
     if(v.url!==m.url||v.round!==m.round||!valid(m.plan,v))throw Error('Холст изменился. Открой расширение заново.');
-    current={id:m.id,windowId:tab.windowId,target:{tabId:m.id},count:m.plan.count,done:0};
+    current={id:m.id,windowId:tab.windowId,target:{tabId:m.id},count:m.plan.count,done:0,turbo:m.turbo===true};
     void draw(current,m.plan,v);
     return {ok:true};
   }

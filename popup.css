@@ -57,3 +57,10 @@ button svg:not(#art){width:17px;height:17px;fill:none;stroke:currentColor;stroke
 #start svg:not(#art){height:19px;width:19px}
 #hint{margin:9px 0 0;text-align:center;min-height:17px;font-size:12px;color:var(--muted)}
 #hint.error{color:#ac3047;font-weight:600}
+.brush{margin-top:9px;gap:8px;font-size:13px;font-weight:600}
+.brush select{color:var(--accent);border:1px solid #dfdaef;border-radius:8px;padding:4px 6px;background:#faf9ff;font:inherit;cursor:pointer}
+.brush label:last-child{margin-left:auto;position:relative;display:flex;align-items:center;gap:8px;cursor:pointer}
+.brush input{position:absolute;opacity:0;width:1px;height:1px}
+#controls{margin:12px 0}
+#details{margin:7px 0 11px}
+.slider{margin-top:7px}

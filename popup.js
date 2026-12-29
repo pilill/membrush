@@ -1,10 +1,13 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const defaults={x:0,y:0,scale:100,color:true,skipWhite:true,threshold:145,detail:1};
+const defaults={x:0,y:0,scale:100,color:true,skipWhite:true,threshold:145,detail:1,brush:-1,turbo:true};
 const session=globalThis.chrome?.storage?.session;
+let fastMs=19,normalMs=34;
 let cfg={...defaults},image=null,plan=null,tabId,source='',view={},generation=0,drag=null,checking=false,starting=false;
 const syncControls=()=>{
-  for(const name of ['color','skipWhite'])$(name).checked=cfg[name];
+  for(const name of ['color','skipWhite','turbo'])$(name).checked=cfg[name];
+  $('brush').value=String(cfg.brush);
+  $('brush').options[0].textContent='Авто · '+[28,20,12][cfg.detail]+' px';
   for(const name of ['scale','threshold'])$(name).value=cfg[name];
   document.querySelectorAll('#details button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.level===cfg.detail)));
   $('scaleBox').hidden=!image;
@@ -27,7 +30,7 @@ function ui(){
   else if(image&&!plan?.count)hint('Нет штрихов. Сбрось масштаб или включи белый.',true);
   else if(!view.inGame)hint('Открой garticphone.com и нажми на значок расширения');
   else if(!view.ready)hint(view.draw?'Нужен обычный холст с инструментом «Линия»':'Загрузи мем заранее и дождись раунда рисования');
-  else if(image)hint('Перетащи мем в превью • Во время рисования мышь остановит процесс');
+  else if(image)hint('Перетащи мем в превью. При рисовании не двигай мышь.');
   else hint('Можно вставить PNG, JPEG, WebP или GIF');
 }
 function render(){
@@ -37,7 +40,7 @@ function render(){
   $('drop').classList.toggle('loaded',!!image);
   plan=image?Planner.build(image,cfg,view.width,view.height):null;
   if(plan)Planner.preview($('preview'),plan);
-  const approx=plan?Math.ceil(1+plan.count*.029+plan.groups.length*.06):0;
+  const approx=plan?Math.ceil(1+plan.count*(cfg.turbo?fastMs:normalMs)/1000+plan.groups.length*.06):0;
   $('stats').textContent=plan?'Линий '+plan.count.toLocaleString('ru')+'  ·  ≈ '+approx+' с':'';
   ui();
 }
@@ -84,7 +87,9 @@ async function load(file,restoring=false){
 async function restore(){
   if(!session)return;
   const token=generation;
-  const saved=await session.get(['settings','memImage']);
+  const saved=await session.get(['settings','memImage','fastMs','normalMs']);
+  fastMs=saved.fastMs||fastMs;
+  normalMs=saved.normalMs||normalMs;
   if(token!==generation)return;
   Object.assign(cfg,saved.settings||{});
   if(saved.memImage){
@@ -120,7 +125,7 @@ $('file').onchange=e=>{const f=e.target.files[0];if(f)load(f);e.target.value='';
 $('pick').onclick=$('replace').onclick=()=>$('file').click();
 $('clear').onclick=clear;
 $('reset').onclick=recenter;
-for(const name of ['scale','threshold','color','skipWhite']){
+for(const name of ['scale','threshold','color','skipWhite','brush','turbo']){
   $(name).oninput=e=>{
     cfg[name]=e.target.type==='checkbox'?e.target.checked:+e.target.value;
     render();save();
@@ -162,7 +167,7 @@ $('start').onclick=async()=>{
   if(!plan?.count||!view.ready)return;
   starting=true;ui();
   try{
-    await ask('start',{plan,url:view.url,round:view.round});
+    await ask('start',{plan,url:view.url,round:view.round,turbo:cfg.turbo});
     window.close();
   }catch(e){starting=false;ui();hint(e.message,true);}
 };

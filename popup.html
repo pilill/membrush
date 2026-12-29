@@ -60,6 +60,18 @@
         <label><input id="color" type="checkbox" checked><span class="switch"></span>В цвете</label>
         <label><input id="skipWhite" type="checkbox" checked><span class="switch"></span>Пропускать белый</label>
       </div>
+      <div class="row brush">
+        <label for="brush">Кисть</label>
+        <select id="brush">
+          <option value="-1">Авто</option>
+          <option value="0">4 px</option>
+          <option value="1">12 px</option>
+          <option value="2">20 px</option>
+          <option value="3">28 px</option>
+          <option value="4">36 px</option>
+        </select>
+        <label><input id="turbo" type="checkbox" checked><span class="switch"></span>Ускорение</label>
+      </div>
       <div class="row slider" id="thresholdBox" hidden>
         <label for="threshold">Порог Ч/Б</label>
         <input type="range" min="10" max="245" value="145" id="threshold">
