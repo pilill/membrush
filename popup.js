@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const defaults={x:0,y:0,scale:100,color:true,skipWhite:true,threshold:145,detail:1,brush:-1,turbo:true};
 const session=globalThis.chrome?.storage?.session;
-let fastMs=19,normalMs=34;
+let fastMs=133,normalMs=188;
 let cfg={...defaults},image=null,plan=null,tabId,source='',view={},generation=0,drag=null,checking=false,starting=false;
 const syncControls=()=>{
   for(const name of ['color','skipWhite','turbo'])$(name).checked=cfg[name];
@@ -40,7 +40,7 @@ function render(){
   $('drop').classList.toggle('loaded',!!image);
   plan=image?Planner.build(image,cfg,view.width,view.height):null;
   if(plan)Planner.preview($('preview'),plan);
-  const approx=plan?Math.ceil(1+plan.count*(cfg.turbo?fastMs:normalMs)/1000+plan.groups.length*.06):0;
+  const approx=plan?Math.ceil(2+plan.count*(cfg.turbo?fastMs:normalMs)/1000):0;
   $('stats').textContent=plan?'Линий '+plan.count.toLocaleString('ru')+'  ·  ≈ '+approx+' с':'';
   ui();
 }
@@ -88,8 +88,8 @@ async function restore(){
   if(!session)return;
   const token=generation;
   const saved=await session.get(['settings','memImage','fastMs','normalMs']);
-  fastMs=saved.fastMs||fastMs;
-  normalMs=saved.normalMs||normalMs;
+  fastMs=Math.max(100,saved.fastMs||fastMs);
+  normalMs=Math.max(160,saved.normalMs||normalMs);
   if(token!==generation)return;
   Object.assign(cfg,saved.settings||{});
   if(saved.memImage){

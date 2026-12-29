@@ -52,7 +52,11 @@ async function stroke(j,coords){
   guard(j);
   await mouse('mousePressed',x,y,1);
   try {
-    if(x!==a||y!==b)await mouse('mouseMoved',a,b,1);
+    await delay(22);
+    await mouse('mouseMoved',(x+a)/2,(y+b)/2,1);
+    await delay(24);
+    await mouse('mouseMoved',a,b,1);
+    await delay(23);
   } finally {await mouse('mouseReleased',a,b,0);}
 }
 async function draw(j,plan,v) {
@@ -68,7 +72,8 @@ async function draw(j,plan,v) {
     await gameTab(j.id);
     started=true;
     await call(j.id,'begin',{width:plan.width,height:plan.height,round:v.round,url:v.url,size:plan.size,count:plan.count});
-    let lastBadge=-1, batchStart=performance.now(), elapsed=0, measured=0;
+    let lastBadge=-1, elapsed=0, measured=0;
+    const interval=j.turbo?125:180;
     for(const group of plan.groups){
       for(let i=0;i<group.points.length;i++){
         guard(j);
@@ -90,29 +95,24 @@ async function draw(j,plan,v) {
           lastBadge=percent;
           chrome.action.setBadgeText({tabId:j.id,text:percent+'%'}).catch(()=>{});
         }
-        // Keep input sequential. Amortize timer overhead across small groups.
-        if(j.turbo){
-          if(j.done%8===0){
-            const remaining=80-(performance.now()-batchStart);
-            if(remaining>0)await delay(remaining);
-            batchStart=performance.now();
-          }
-        }else{
-          const remaining=27-(performance.now()-tick);
-          if(remaining>0)await delay(remaining);
-        }
+        // A visible stroke is not proof of acceptance in the album.
+        // Pace each gesture separately. Never issue catch-up bursts.
+        const remaining=interval-(performance.now()-tick);
+        if(remaining>0)await delay(remaining);
         if(!paused&&i>0){
           elapsed+=performance.now()-tick;
           measured++;
           if(measured%100===0||measured>=40&&j.done===plan.count){
-            const ms=Math.min(120,Math.max(9,elapsed/measured));
+            const ms=Math.min(500,Math.max(interval,elapsed/measured));
             chrome.storage.session.set({[j.turbo?'fastMs':'normalMs']:ms}).catch(()=>{});
           }
         }
       }
     }
     guard(j);
-    text='Нарисовано! Проверь картинку и нажми «Готово» в игре.';
+    await delay(1100);
+    guard(j);
+    text='Штрихи нанесены. Проверь рисунок и нажми «Готово» в игре.';
   }catch(e){text=j.stopped||e.message||'Рисование прервано.';}
   finally{
     try{

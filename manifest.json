@@ -3,7 +3,7 @@
   "name": "Мемограф для Gartic Phone",
   "short_name": "Мемограф",
   "description": "Превращает картинку в цветные линии и рисует их на открытом холсте Gartic Phone. Запуск вручную, остановка по Esc.",
-  "version": "1.2.0",
+  "version": "1.3.1",
   "minimum_chrome_version": "118",
   "permissions": ["activeTab", "scripting", "storage", "debugger"],
   "background": { "service_worker": "worker.js" },

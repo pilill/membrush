@@ -59,8 +59,7 @@
   function onMove(e){
     // Our line moves always carry the left button and the planned destination.
     if(!job||!e.isTrusted||e.pointerType!=='mouse'||!(e.movementX||e.movementY))return;
-    const end=job.end;
-    if(e.buttons===1&&end&&Math.abs(e.clientX-end[0])<2&&Math.abs(e.clientY-end[1])<2)return;
+    if(e.buttons===1&&job.expected?.some(([x,y])=>Math.abs(e.clientX-x)<2&&Math.abs(e.clientY-y)<2))return;
     cancel();
   }
   function changed(j){
@@ -165,7 +164,7 @@
       j.notice.status.textContent=(m.index+1)+' из '+j.count+' · '+Math.floor(m.index*100/j.count)+' %';
       j.notice.gauge.value=m.index/j.count;
     }
-    j.end=coords.slice(2);
+    j.expected=[coords.slice(2),[(coords[0]+coords[2])/2,(coords[1]+coords[3])/2]];
     return {coords};
   }
   async function verify({line,color}){
